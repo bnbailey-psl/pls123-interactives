@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fitting a crop growth model | PLS 123</title>
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+  <div class="crumbs"><a href="../">PLS 123 interactives</a> / Lecture 1</div>
+  <h1>Fitting a crop growth model to data</h1>
+  <p class="lede">Sunflower biomass vs. intercepted radiation from Hall et al. (1995). Pick a model, then move the
+    sliders to make the curve match the data as closely as you can (lowest SSE). Then press
+    <b>Autofit</b> and see how close you got to the least-squares best fit.</p>
+
+  <div class="layout">
+    <aside class="card controls">
+      <section>
+        <h2>Model</h2>
+        <select id="model"></select>
+        <div class="equation" id="eq-general"></div>
+        <p class="model-note" id="model-note"></p>
+      </section>
+
+      <section>
+        <h2>Data to fit</h2>
+        <div id="datasets" class="datasets" role="radiogroup" aria-label="Dataset"></div>
+        <label class="check"><input type="checkbox" id="show-others"> Show the other treatments</label>
+      </section>
+
+      <section>
+        <h2>Parameters</h2>
+        <div id="sliders"></div>
+        <div class="buttons">
+          <button class="primary" id="autofit">Autofit</button>
+          <button id="reset">Reset</button>
+        </div>
+      </section>
+    </aside>
+
+    <section class="card plots">
+      <div class="scoreboard">
+        <div class="stat"><span class="k">SSE</span><span class="v" id="sse">–</span></div>
+        <div class="stat"><span class="k">RMSE</span><span class="v" id="rmse">–</span></div>
+        <div class="stat"><span class="k">R²</span><span class="v" id="r2">–</span></div>
+        <div class="stat best"><span class="k">Your best SSE (by hand)</span><span class="v" id="best">–</span></div>
+        <div class="stat fit"><span class="k">Autofit SSE</span><span class="v" id="fitsse">–</span></div>
+      </div>
+      <div class="equation numeric" id="eq-numeric"></div>
+      <div id="main-chart" class="chart-wrap"></div>
+      <div class="sub-title">Residuals (observed − model)</div>
+      <div id="resid-chart" class="chart-wrap"></div>
+      <div id="tooltip" class="tooltip" hidden></div>
+      <div id="fit-report" class="fit-report" hidden></div>
+    </section>
+  </div>
+
+  <div class="below">
+    <details class="card">
+      <summary>Things to try</summary>
+      <ol>
+        <li>Fit the <b>linear</b> model. Where does it miss? What pattern do you see in the residuals?</li>
+        <li>Try the <b>exponential</b> and <b>logistic</b> models. Which fits best? Is a higher R² the whole story?</li>
+        <li>Fit the logistic model to each treatment. How do <i>W</i><sub>f</sub> and <i>k</i> change with nitrogen and with plant density?</li>
+        <li>How close was your hand fit to the autofit? Which parameter was hardest to tune by hand, and why?</li>
+      </ol>
+    </details>
+    <details class="card">
+      <summary>About the data</summary>
+      <p>Hall, A.J., Connor, D.J. &amp; Sadras, V.O. (1995). Radiation-use efficiency of sunflower crops: effects of
+        specific leaf nitrogen and ontogeny. <i>Field Crops Research</i> 41:65–77. Points were digitized from Fig. 3:
+        cumulative oil-corrected dry weight vs. cumulative intercepted short-wave radiation, one point per harvest
+        from bud-visible to physiological maturity.</p>
+      <div id="data-table"></div>
+    </details>
+    <details class="card">
+      <summary>How Autofit works</summary>
+      <p>Autofit finds the parameters that minimize the sum of squared errors,
+        SSE = Σ (<i>W</i><sub>obs</sub> − <i>W</i><sub>model</sub>)², with the Levenberg–Marquardt algorithm.
+        That's the same method behind <code>scipy.optimize.curve_fit</code> in Python and <code>lsqcurvefit</code>
+        in MATLAB. It starts from several initial guesses and keeps the best result. The ± values are approximate
+        standard errors from the curvature of the SSE surface at the minimum.</p>
+    </details>
+  </div>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
