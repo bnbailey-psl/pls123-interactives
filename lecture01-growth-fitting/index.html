@@ -12,8 +12,8 @@
   <div class="crumbs"><a href="../">PLS 123 interactives</a> / Lecture 1</div>
   <h1>Fitting a crop growth model to data</h1>
   <p class="lede">Sunflower biomass vs. intercepted radiation from Hall et al. (1995). Pick a model, then move the
-    sliders to make the curve match the data as closely as you can (lowest SSE). Then press
-    <b>Autofit</b> and see how close you got to the least-squares best fit.</p>
+    sliders to make the curve match the data as closely as you can (R² as close to 1 as possible). Then press
+    <b>Autofit</b> and see how close you got to the best possible fit.</p>
 
   <div class="layout">
     <aside class="card controls">
@@ -42,11 +42,9 @@
 
     <section class="card plots">
       <div class="scoreboard">
-        <div class="stat"><span class="k">SSE</span><span class="v" id="sse">–</span></div>
-        <div class="stat"><span class="k">RMSE</span><span class="v" id="rmse">–</span></div>
         <div class="stat"><span class="k">R²</span><span class="v" id="r2">–</span></div>
-        <div class="stat best"><span class="k">Your best SSE (by hand)</span><span class="v" id="best">–</span></div>
-        <div class="stat fit"><span class="k">Autofit SSE</span><span class="v" id="fitsse">–</span></div>
+        <div class="stat best"><span class="k">Your best R² (by hand)</span><span class="v" id="best">–</span></div>
+        <div class="stat fit"><span class="k">Autofit R²</span><span class="v" id="fitr2">–</span></div>
       </div>
       <div class="equation numeric" id="eq-numeric"></div>
       <div id="main-chart" class="chart-wrap"></div>
@@ -77,11 +75,11 @@
     </details>
     <details class="card">
       <summary>How Autofit works</summary>
-      <p>Autofit finds the parameters that minimize the sum of squared errors,
-        SSE = Σ (<i>W</i><sub>obs</sub> − <i>W</i><sub>model</sub>)², with the Levenberg–Marquardt algorithm.
-        That's the same method behind <code>scipy.optimize.curve_fit</code> in Python and <code>lsqcurvefit</code>
+      <p>Autofit searches for the parameter values that bring the curve as close as possible to the data points,
+        which is the same as making R² as large as possible for that model. It uses the Levenberg–Marquardt
+        algorithm, which is also behind <code>scipy.optimize.curve_fit</code> in Python and <code>lsqcurvefit</code>
         in MATLAB. It starts from several initial guesses and keeps the best result. The ± values are approximate
-        standard errors from the curvature of the SSE surface at the minimum.</p>
+        uncertainties in each parameter: a large ± means the data can't pin that parameter down well.</p>
     </details>
   </div>
 </main>

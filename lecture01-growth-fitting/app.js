@@ -59,11 +59,11 @@ const MODELS = {
 
 // ---------- State ----------
 const state = {
-  model: 'logistic',
+  model: 'linear',
   dataset: DATASETS[0].id,
   showOthers: false,
   params: {},      // key `${model}|${dataset}` -> param array
-  best: {},        // best by-hand SSE per key
+  best: {},        // best by-hand R² per key
   fitted: {},      // autofit result per key
   hover: null,
 };
@@ -234,18 +234,16 @@ function showTip(s, i, chart = main) {
 function hideTip() { tip.hidden = true; }
 
 // ---------- Scoreboard ----------
-const fmtSSE = v => (Number.isFinite(v) ? Math.round(v).toLocaleString('en-US') : '–');
+const fmtR2 = v => (Number.isFinite(v) ? v.toFixed(4) : '–');
 function updateStats(manual) {
   const m = model(), p = params(), d = ds();
   const s = stats(m.f, d.R, d.W, p);
-  $('sse').textContent = fmtSSE(s.sse);
-  $('rmse').textContent = Number.isFinite(s.rmse) ? s.rmse.toFixed(1) : '–';
   $('r2').textContent = Number.isFinite(s.r2) ? s.r2.toFixed(4) : '–';
   const k = key();
-  if (manual && !state.fitted[k] && (state.best[k] === undefined || s.sse < state.best[k])) state.best[k] = s.sse;
-  $('best').textContent = fmtSSE(state.best[k]);
+  if (manual && !state.fitted[k] && (state.best[k] === undefined || s.r2 > state.best[k])) state.best[k] = s.r2;
+  $('best').textContent = fmtR2(state.best[k]);
   const f = state.fitted[k];
-  $('fitsse').textContent = f ? fmtSSE(f.sse) : '–';
+  $('fitr2').textContent = f ? fmtR2(f.r2) : '–';
   $('eq-numeric').innerHTML = m.numeric(p);
 }
 
@@ -257,10 +255,10 @@ function showReport() {
     `<tr><td style="text-align:left">${P[n].html}</td><td>${fmtParam(n, f.params[j])}</td><td>± ${Number.isFinite(f.stderr[j]) ? f.stderr[j].toPrecision(2) : '–'}</td><td style="text-align:left">${P[n].units}</td></tr>`).join('');
   const hand = state.best[k];
   const cmp = hand !== undefined
-    ? `Your best hand fit had SSE ${fmtSSE(hand)}: ${hand <= f.sse * 1.0001 ? 'you matched the optimum!' : `${((hand / f.sse - 1) * 100).toFixed(1)}% above the minimum.`}`
+    ? `Your best hand fit had R² = ${fmtR2(hand)}${hand >= f.r2 - 5e-5 ? ': you matched the best fit!' : '.'}`
     : '';
-  box.innerHTML = `<b>Least-squares best fit</b> (SSE ${fmtSSE(f.sse)}, R² ${f.r2.toFixed(4)}). ${cmp}
-    <table class="data"><tr><th style="text-align:left">Parameter</th><th>Estimate</th><th>Std. error</th><th></th></tr>${rows}</table>`;
+  box.innerHTML = `<b>Best fit</b> (R² = ${fmtR2(f.r2)}). ${cmp}
+    <table class="data"><tr><th style="text-align:left">Parameter</th><th>Estimate</th><th>Uncertainty</th><th></th></tr>${rows}</table>`;
   box.hidden = false;
 }
 
