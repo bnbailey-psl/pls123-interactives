@@ -26,7 +26,7 @@ const MODELS = {
   exponential: {
     label: 'Exponential (saturating)',
     params: ['Wf', 'kexp'],
-    init: [1000, 0.002],
+    init: [500, 0.004],
     f: (R, [Wf, k]) => Wf * (1 - Math.exp(-k * R)),
     general: '<i>W</i> = <i>W</i><sub>f</sub> (1 − e<sup>−<i>kR</i></sup>)',
     numeric: ([Wf, k]) => `<i>W</i> = ${Wf.toFixed(0)} (1 − e<sup>−${k.toFixed(6)} <i>R</i></sup>)`,
@@ -41,7 +41,7 @@ const MODELS = {
   logistic: {
     label: 'Logistic (sigmoidal)',
     params: ['Wf', 'W0', 'k'],
-    init: [695, 43, 0.0061],   // starting values from the original MATLAB GUI
+    init: [1100, 150, 0.002],  // deliberately off in every parameter
     f: (R, [Wf, W0, k]) => (Wf * W0) / (W0 + (Wf - W0) * Math.exp(-k * R)),
     general: '<i>W</i> = <span class="frac"><i>W</i><sub>f</sub><i>W</i><sub>0</sub> / [<i>W</i><sub>0</sub> + (<i>W</i><sub>f</sub> − <i>W</i><sub>0</sub>) e<sup>−<i>kR</i></sup>]</span>',
     numeric: ([Wf, W0, k]) =>
