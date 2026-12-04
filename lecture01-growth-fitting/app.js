@@ -144,7 +144,7 @@ const main = new Chart($('main-chart'), {
   yLabel: 'Accumulated biomass, <tspan font-style="italic">W</tspan> (g m⁻²)',
   ariaLabel: 'Biomass versus intercepted radiation with model curve',
 });
-main.setDomain([0, 1000], [0, 1000]);
+main.setDomain([0, 1000], [0, 1200]);
 const resid = new Chart($('resid-chart'), {
   width: 760, height: 190, margin: { top: 10, bottom: 30 },
   yLabel: 'g m⁻²',
